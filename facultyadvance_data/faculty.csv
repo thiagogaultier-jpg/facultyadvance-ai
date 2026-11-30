@@ -1,0 +1,7 @@
+faculty_id,faculty_name,current_rank,academic_track,subspecialty,target_exams_per_year,pct_clinical,pct_research,pct_education,pct_administration,target_rank,appointment_start,protected_time_pct,next_promotion_cycle,distinction_area_sought,com_portfolio_required
+F01,A. Marchetti,Assistant Professor,Multi-Mission Track,Abdominal Imaging,6500,70,10,15,5,Associate Professor,2019-07-01,25,2027-09-01,Teaching/Education,Educational
+F02,B. Okonkwo,Associate Professor,Multi-Mission Track,Neuroradiology,6000,65,10,15,10,Professor,2014-07-01,25,2027-09-01,Teaching/Education,Educational
+F03,C. Lindqvist,Assistant Professor,Tenure Track,Imaging AI / Physics,1800,20,65,10,5,Associate Professor,2021-07-01,75,2027-09-01,Research,None
+F04,D. Varela,Assistant Professor,Multi-Mission Track,Emergency Radiology,11000,90,0,5,5,Associate Professor,2020-01-15,5,2027-09-01,Patient Care,Clinical
+F05,E. Nakamura,Associate Professor,Multi-Mission Track,Cardiothoracic Imaging,5000,60,15,20,5,Professor,2013-07-01,35,2027-09-01,Teaching/Education,Educational
+F06,F. Adeyemi,Assistant Professor,Multi-Mission Track,Breast Imaging,7500,75,5,10,10,Associate Professor,2018-09-01,15,2027-09-01,Patient Care,Clinical

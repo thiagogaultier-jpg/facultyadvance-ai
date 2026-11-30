@@ -1,0 +1,10 @@
+# Versions read from the development environment where the service was smoke-tested
+# (importlib.metadata), not from memory. uvicorn is pinned with the [standard] extra;
+# the extra does not change the version string.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pandas==2.3.3
+numpy==2.4.6
+requests==2.34.2
+pydicom==3.0.2
+fhir.resources==8.3.0
