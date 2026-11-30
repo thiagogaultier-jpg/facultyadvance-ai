@@ -33,19 +33,21 @@ imaging systems, split across two sources, and this dataset mirrors that split:
 
 ## Portfolio evidence derivable per faculty member (24 months)
 
-| Faculty | Track | Exams | wRVU | % nights/weekends | % structured | Resident cases | Teaching-file cases | Peer reviews |
-|---|---|---|---|---|---|---|---|---|
-| A. Marchetti | Clinician-Educator | 13,282 | 22,120 | 4.2 | 75.5 | 7,321 | 44 | 808 |
-| B. Okonkwo | Clinician-Educator | 12,679 | 16,358 | 4.4 | 34.7 | 6,975 | 52 | 813 |
-| C. Lindqvist | Tenure-Track | 3,543 | 5,025 | 4.0 | 48.2 | 663 | 5 | 234 |
-| D. Varela | Clinical | 21,341 | 18,422 | 53.3 | 57.6 | 4,267 | 17 | 1,247 |
-| E. Nakamura | Clinician-Educator | 10,114 | 13,498 | 4.0 | 63.5 | 5,510 | 34 | 612 |
-| F. Adeyemi | Clinician-Educator | 15,846 | 13,077 | 3.8 | 80.3 | 3,027 | 17 | 966 |
+| Faculty | Track | COM portfolio | Exams | wRVU | % nights/weekends | % structured | Resident cases | Teaching-file cases | Peer reviews |
+|---|---|---|---|---|---|---|---|---|---|
+| A. Marchetti | Multi-Mission Track | Educational | 13,282 | 22,120 | 4.2 | 75.5 | 7,321 | 44 | 808 |
+| B. Okonkwo | Multi-Mission Track | Educational | 12,679 | 16,358 | 4.4 | 34.7 | 6,975 | 52 | 813 |
+| C. Lindqvist | Tenure Track | none required | 3,543 | 5,025 | 4.0 | 48.2 | 663 | 5 | 234 |
+| D. Varela | Multi-Mission Track | Clinical | 21,341 | 18,422 | 53.3 | 57.6 | 4,267 | 17 | 1,247 |
+| E. Nakamura | Multi-Mission Track | Educational | 10,114 | 13,498 | 4.0 | 63.5 | 5,510 | 34 | 612 |
+| F. Adeyemi | Multi-Mission Track | Clinical | 15,846 | 13,077 | 3.8 | 80.3 | 3,027 | 17 | 966 |
 
 The six profiles are deliberately different so the readiness assessment has to behave
-differently for each: a clinical-track emergency radiologist carrying the night and
-weekend load, a tenure-track researcher with 20% clinical effort, and four
-clinician-educators who vary in teaching volume and structured-reporting adoption.
+differently for each: an emergency radiologist carrying the night and weekend load, a tenure-track
+researcher with 20% clinical effort, and four faculty on the Multi-Mission Track who vary
+in teaching volume and structured-reporting adoption. Track names follow the UF College of
+Medicine's own three tracks — Tenure Track, Multi-Mission Track, Focused/Single-Mission
+Track — and the COM portfolio column says which required portfolio each one must produce.
 
 ## Columns in `ris_exams.csv.gz`
 
@@ -76,13 +78,40 @@ python siim_loader.py --upload      # POST bundles and STOW the instances (needs
 python siim_loader.py --verify      # count what is on the server right now
 ```
 
-Defaults produce **996 exams → 2,195 FHIR resources in 22 transaction bundles**, largest
-bundle 0.10 MB against the server's 10 MB limit, plus 48 DICOM instances. Every resource
+Defaults produce **1,044 exams → 2,292 FHIR resources in 25 transaction bundles**, largest
+bundle 0.12 MB against the server's 10 MB limit, plus 48 DICOM instances. Every resource
 validates against FHIR R5 (`fhir.resources` 8.3.0, FHIR 5.0.0) in `--dry-run`, offline.
+
+The subset is the most recent exams per faculty member **plus every exam that has a DICOM
+instance**. That second part is not cosmetic: without it the FHIR subset and the STOW-RS
+upload describe disjoint sets of studies, and the join this architecture rests on — DICOM
+for acquisition, FHIR for attribution, matched on accession — returns nothing.
 
 Two R5-specific details the script gets right, and which differ from R4:
 `ImagingStudy.modality` is `CodeableConcept[]` (R4: `Coding[]`), and the report-to-study
 link is `DiagnosticReport.study` (R4: `DiagnosticReport.imagingStudy`).
+
+Three more that only surfaced against the live server:
+
+- The FHIR base URL needs its **trailing slash**. Without it the POST is redirected and
+  downgraded to a GET, and HAPI answers `HAPI-0287`.
+- Cross-resource links are **conditional references** on a business identifier
+  (`Patient?identifier=urn:facultyadvance:patient-id|…`), not `urn:uuid:` placeholders. A
+  placeholder only resolves inside the bundle that defines it, so once the upload is
+  chunked, anything crossing a bundle boundary fails with `HAPI-0541`. Bundles are sent in
+  three ordered groups — people, studies, reports — so every conditional reference resolves
+  against something already committed.
+- `--verify` scopes its counts to this project's identifier systems. The SIIM server is
+  shared by every team at the event, so an unfiltered count returns everyone's data.
+
+### Verified against the live server (2026-11-30)
+
+25/25 transaction bundles accepted, 48/48 DICOM instances accepted via STOW-RS. Scoped
+counts afterwards: 6 Practitioner, 198 Patient, 1,044 ImagingStudy, 1,044 DiagnosticReport.
+All 48 DICOM accessions resolve in **both** paths — QIDO-RS and FHIR — and the
+`StudyInstanceUID` matches across them. Searching `DiagnosticReport?results-interpreter=`
+for F. Adeyemi returns 174 reports against 1044 for the project as a whole — the subset takes
+an equal slice per faculty member, so 1044 ÷ 6 = 174.
 
 **Re-upload after the daily reset.** The SIIM server resets at 3:00 AM US Eastern and
 deletes everything uploaded. Every entry is a conditional create (`ifNoneExist`) keyed on a

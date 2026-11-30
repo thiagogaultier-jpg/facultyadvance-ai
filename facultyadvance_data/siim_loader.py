@@ -25,7 +25,9 @@ import pandas as pd
 import requests
 
 BASE = "https://hackathon.siim.org"
-FHIR_URL = f"{BASE}/fhir"                 # R5
+FHIR_URL = f"{BASE}/fhir/"                # R5. The trailing slash matters: without it
+                                           # the POST is redirected and downgraded to a GET,
+                                           # and HAPI answers HAPI-0287.
 DICOMWEB_URL = f"{BASE}/dicomweb"
 RATE_PER_SEC = 12.0                        # under the documented 15/s
 BUNDLE_ENTRIES = 100
@@ -96,6 +98,17 @@ def build_subset(data_dir, n_exams, patient_pool, seed=20261130):
     sub = (ris.groupby("faculty_id", group_keys=False)[ris.columns.tolist()]
               .apply(lambda g: g.tail(per_faculty))
               .reset_index(drop=True))
+    # Force-include every exam that has a DICOM instance. Without this the FHIR
+    # subset and the STOW-RS upload describe disjoint sets of studies, and the join
+    # the whole architecture rests on — DICOM for acquisition, FHIR for attribution,
+    # matched on accession — returns nothing.
+    dicom_dir = os.path.join(data_dir, "dicom")
+    if os.path.isdir(dicom_dir):
+        have_dicom = {f[:-4] for f in os.listdir(dicom_dir) if f.endswith(".dcm")}
+        missing = ris[ris.accession.isin(have_dicom - set(sub.accession))]
+        if len(missing):
+            sub = pd.concat([sub, missing], ignore_index=True)
+
     rng = __import__("numpy").random.default_rng(seed)
     pool = [f"SYN-POOL-{i:04d}" for i in range(patient_pool)]
     sub["patient_id"] = rng.choice(pool, size=len(sub))
@@ -128,6 +141,21 @@ def patient_res(pid):
             "active": True}
 
 
+def ref_patient(pid):
+    """Conditional reference. A urn:uuid placeholder only resolves inside the bundle
+    that creates the target, so anything crossing a bundle boundary must be matched
+    on its business identifier instead (HAPI-0541 otherwise)."""
+    return {"reference": f"Patient?identifier={SYS_PATIENT}|{pid}"}
+
+
+def ref_practitioner(fid):
+    return {"reference": f"Practitioner?identifier={SYS_FACULTY}|{fid}"}
+
+
+def ref_study(accession):
+    return {"reference": f"ImagingStudy?identifier={SYS_ACCESSION}|{accession}"}
+
+
 def imagingstudy_res(r, patient_ref, practitioner_ref):
     return {"resourceType": "ImagingStudy",
             "identifier": [
@@ -136,12 +164,12 @@ def imagingstudy_res(r, patient_ref, practitioner_ref):
                                       "code": "ACSN"}]}},
                 {"system": "urn:dicom:uid", "value": f"urn:oid:{r.study_instance_uid}"}],
             "status": "available",
-            "subject": {"reference": patient_ref},
+            "subject": patient_ref,
             "started": fhir_dt(r.exam_datetime),
             # R5: modality is CodeableConcept[] (it was Coding[] in R4)
             "modality": [{"coding": [{"system": MODALITY_SYSTEM, "code": r.modality}]}],
             "description": r.study_description,
-            "referrer": {"reference": practitioner_ref},
+            "referrer": practitioner_ref,
             "numberOfSeries": 1,
             "series": [{"uid": f"{r.study_instance_uid}.1",
                         "modality": {"coding": [{"system": MODALITY_SYSTEM, "code": r.modality}]},
@@ -155,51 +183,57 @@ def diagnosticreport_res(r, patient_ref, practitioner_ref, study_ref):
            "status": "final",
            "category": [DR_CATEGORY],
            "code": {"text": r.study_description},
-           "subject": {"reference": patient_ref},
+           "subject": patient_ref,
            "effectiveDateTime": fhir_dt(r.exam_datetime),
            "issued": fhir_dt(r.report_final_datetime),
-           "performer": [{"reference": practitioner_ref}],
-           "resultsInterpreter": [{"reference": practitioner_ref}],
+           "performer": [practitioner_ref],
+           "resultsInterpreter": [practitioner_ref],
            # R5: DiagnosticReport.study (it was .imagingStudy in R4)
-           "study": [{"reference": study_ref}],
+           "study": [study_ref],
            "conclusion": f"Synthetic report for {r.study_description}."}
     return res
 
 
 def build_bundles(sub, fac):
-    """Transaction bundles of conditional creates, so re-upload is idempotent."""
-    resources = []          # (fullUrl, resource, conditional-create query)
-    fac_ref, pat_ref = {}, {}
+    """Three ordered groups of transaction bundles.
 
-    for _, row in fac.iterrows():
-        fu = f"urn:uuid:{uuid.uuid4()}"
-        fac_ref[row.faculty_id] = fu
-        resources.append((fu, practitioner_res(row), f"identifier={SYS_FACULTY}|{row.faculty_id}"))
+    Group 1 creates the Practitioners and Patients, group 2 the ImagingStudies,
+    group 3 the DiagnosticReports. Every cross-resource link is a conditional
+    reference on a business identifier, so a bundle never depends on a placeholder
+    defined in another bundle, and the order guarantees each target already exists.
+    Every entry is a conditional create, so re-running after the daily reset is safe.
+    """
+    groups = []
 
-    for pid in sorted(sub.patient_id.unique()):
-        fu = f"urn:uuid:{uuid.uuid4()}"
-        pat_ref[pid] = fu
-        resources.append((fu, patient_res(pid), f"identifier={SYS_PATIENT}|{pid}"))
+    people = [(practitioner_res(row), f"identifier={SYS_FACULTY}|{row.faculty_id}")
+              for _, row in fac.iterrows()]
+    people += [(patient_res(pid), f"identifier={SYS_PATIENT}|{pid}")
+               for pid in sorted(sub.patient_id.unique())]
+    groups.append(("people", people))
 
-    for r in sub.itertuples():
-        study_fu = f"urn:uuid:{uuid.uuid4()}"
-        resources.append((study_fu, imagingstudy_res(r, pat_ref[r.patient_id], fac_ref[r.faculty_id]),
-                          f"identifier={SYS_ACCESSION}|{r.accession}"))
-        resources.append((f"urn:uuid:{uuid.uuid4()}",
-                          diagnosticreport_res(r, pat_ref[r.patient_id], fac_ref[r.faculty_id], study_fu),
-                          f"identifier={SYS_ACCESSION}|{r.accession}"))
+    studies = [(imagingstudy_res(r, ref_patient(r.patient_id), ref_practitioner(r.faculty_id)),
+                f"identifier={SYS_ACCESSION}|{r.accession}") for r in sub.itertuples()]
+    groups.append(("studies", studies))
 
-    bundles, entries = [], []
-    for fu, res, cond in resources:
-        entries.append({"fullUrl": fu, "resource": res,
-                        "request": {"method": "POST", "url": res["resourceType"],
-                                    "ifNoneExist": cond}})
-        if len(entries) >= BUNDLE_ENTRIES:
+    reports = [(diagnosticreport_res(r, ref_patient(r.patient_id),
+                                     ref_practitioner(r.faculty_id), ref_study(r.accession)),
+                f"identifier={SYS_ACCESSION}|{r.accession}") for r in sub.itertuples()]
+    groups.append(("reports", reports))
+
+    bundles, n_res = [], 0
+    for label, items in groups:
+        entries = []
+        for res, cond in items:
+            n_res += 1
+            entries.append({"fullUrl": f"urn:uuid:{uuid.uuid4()}", "resource": res,
+                            "request": {"method": "POST", "url": res["resourceType"],
+                                        "ifNoneExist": cond}})
+            if len(entries) >= BUNDLE_ENTRIES:
+                bundles.append({"resourceType": "Bundle", "type": "transaction", "entry": entries})
+                entries = []
+        if entries:
             bundles.append({"resourceType": "Bundle", "type": "transaction", "entry": entries})
-            entries = []
-    if entries:
-        bundles.append({"resourceType": "Bundle", "type": "transaction", "entry": entries})
-    return bundles, len(resources)
+    return bundles, n_res
 
 
 def validate(bundles):
@@ -251,9 +285,17 @@ def upload_dicom(client, dicom_dir):
 
 
 def verify(client):
-    print("FHIR counts on the server:")
-    for rt in ("Practitioner", "Patient", "ImagingStudy", "DiagnosticReport"):
-        r = client.request("GET", f"{FHIR_URL}/{rt}", params={"_summary": "count"})
+    """Count only OUR resources.
+
+    The SIIM server is shared by every team at the event, so an unfiltered count
+    returns everyone's data. Each search is scoped to the identifier system this
+    project writes under."""
+    scoped = [("Practitioner", SYS_FACULTY), ("Patient", SYS_PATIENT),
+              ("ImagingStudy", SYS_ACCESSION), ("DiagnosticReport", SYS_ACCESSION)]
+    print("FHIR counts (this project's resources only):")
+    for rt, system in scoped:
+        r = client.request("GET", f"{FHIR_URL}{rt}",
+                           params={"identifier": f"{system}|", "_summary": "count"})
         total = r.json().get("total") if r.ok else f"HTTP {r.status_code}"
         print(f"  {rt:18s} {total}")
     r = client.request("GET", f"{DICOMWEB_URL}/studies", params={"limit": 100},
