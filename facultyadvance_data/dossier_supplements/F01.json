@@ -1,0 +1,32 @@
+{
+ "_note": "Synthetic. What the candidate and the chair supply \u2014 the elements no imaging system, scholarly database or biosketch holds. In a real deployment this is a form the faculty member fills once and the chair countersigns.",
+ "faculty_id": "F01",
+ "supplied_by": {
+  "candidate": "A. Marchetti",
+  "supervisor": "Vice Chair for Education"
+ },
+ "Educational materials": {
+  "source": "candidate",
+  "items": [
+   "LI-RADS teaching set, 60 annotated cases"
+  ]
+ },
+ "Educational Leadership": {
+  "source": "candidate",
+  "items": [
+   "Director, abdominal imaging rotation, 2022-present"
+  ]
+ },
+ "Mentorship": {
+  "source": "candidate",
+  "items": [
+   "Research mentor to four residents, three of whom presented nationally",
+   "Faculty advisor, two medical students per year since 2021"
+  ]
+ },
+ "Letter from an education supervisor": {
+  "source": "chair or supervisor",
+  "supplied": true,
+  "summary": "Letter addressing teaching volume, evaluations and curricular contribution."
+ }
+}

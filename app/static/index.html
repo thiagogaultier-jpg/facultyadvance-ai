@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FacultyAdvance AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#0b0e13; --panel:#141922; --panel2:#101620; --line:#232c38; --line2:#2e3947;
+    --ink:#e8eef5; --dim:#93a1b1; --faint:#6b7889;
+    --imaging:#4ec9a0; --scholar:#6aa9ff; --biosketch:#c792ea; --supplied:#f0f3f7; --gap:#e0a33e; --na:#5a6472;
+    --accent:#6aa9ff;
+    --r:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+
+  /* ---------- header ---------- */
+  header{padding:26px 34px 22px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#121823 0%,var(--bg) 100%)}
+  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:21px;font-weight:650;letter-spacing:-.015em}
+  .tag{font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--faint);border:1px solid var(--line2);padding:3px 9px;border-radius:99px}
+  header p{margin:9px 0 0;color:var(--dim);font-size:14px;max-width:76ch}
+  header b{color:var(--ink);font-weight:600}
+
+  /* ---------- layout ---------- */
+  .wrap{display:grid;grid-template-columns:272px minmax(0,1fr);gap:28px;
+    padding:26px 34px 60px;align-items:start;max-width:1500px}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  aside{position:sticky;top:20px}
+
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);margin:0 0 11px}
+
+  /* ---------- faculty list ---------- */
+  .fac{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    padding:12px 14px;margin-bottom:9px;cursor:pointer;transition:.13s;position:relative}
+  .fac:hover{border-color:var(--line2);background:#161d28}
+  .fac.on{border-color:var(--accent);background:#141f30;
+    box-shadow:inset 3px 0 0 var(--accent)}
+  .fac b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.005em}
+  .fac .meta{color:var(--dim);font-size:12.5px;margin-top:2px}
+  .fac .trk{color:var(--faint);font-size:11.5px;margin-top:3px}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    padding:19px 22px;margin-bottom:16px}
+  .card h2{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);margin:0 0 14px}
+  .hero{background:linear-gradient(135deg,#17202e 0%,var(--panel) 60%);border-color:var(--line2)}
+  .hero h3{margin:0;font-size:23px;font-weight:650;letter-spacing:-.02em}
+  .hero .sub{color:var(--dim);font-size:14px;margin-top:5px}
+  .pill{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px;
+    background:#1d2838;color:var(--dim);border:1px solid var(--line2);margin-right:6px}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:1px;
+    background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .stat{background:var(--panel2);padding:14px 16px}
+  .stat .n{font-size:25px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .l{color:var(--dim);font-size:12px;margin-top:2px}
+
+  /* ---------- coverage bar ---------- */
+  .bar{display:flex;height:9px;border-radius:99px;overflow:hidden;background:#1b2330;margin:4px 0 12px}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin-bottom:4px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+  /* ---------- table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{color:var(--faint);font-weight:700;font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.08em;text-align:left;padding:0 10px 9px;border-bottom:1px solid var(--line)}
+  td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.el{font-weight:500;border-left:3px solid transparent;padding-left:13px}
+  tr.s-derived td.el{border-left-color:var(--imaging)}
+  tr.s-scholar td.el{border-left-color:var(--scholar)}
+  tr.s-bio td.el{border-left-color:var(--biosketch)}
+  tr.s-sup td.el{border-left-color:var(--supplied)}
+  tr.s-gap td.el{border-left-color:var(--gap)}
+  tr.s-na td.el{border-left-color:var(--na)}
+  tr.s-na td{color:var(--faint)}
+  .chip{display:inline-block;padding:2.5px 9px;border-radius:99px;font-size:11px;font-weight:650;
+    white-space:nowrap;letter-spacing:.01em}
+  .k{font-size:12.5px;color:var(--dim)}
+  .k b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* ---------- quotes ---------- */
+  .quote{border-left:2px solid var(--line2);padding:11px 15px;margin:10px 0;background:var(--panel2);
+    border-radius:0 7px 7px 0;font-size:13px;color:#c5d2df;line-height:1.62}
+  .cite{display:block;margin-top:8px;color:var(--accent);font-size:11.5px;font-weight:550}
+  .why{color:var(--dim);font-size:13.5px;margin:0}
+
+  /* ---------- verdict ---------- */
+  .verdict{border-color:var(--line2);background:linear-gradient(135deg,#1a2130 0%,var(--panel) 70%)}
+  .pos{font-size:19px;font-weight:650;margin:0 0 9px;letter-spacing:-.01em}
+  ul.never{margin:0;padding-left:19px}
+  ul.never li{color:var(--dim);font-size:13px;margin-bottom:3px}
+
+  /* ---------- inputs ---------- */
+  .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:11px}
+  input[type=text]{background:#0c1119;border:1px solid var(--line2);color:var(--ink);
+    padding:8px 12px;border-radius:7px;font:inherit;font-size:13.5px;width:238px}
+  input[type=text]:focus{outline:0;border-color:var(--accent)}
+  input[type=file]{font:inherit;font-size:12.5px;color:var(--dim);max-width:100%}
+  button{font:inherit;font-size:13.5px;font-weight:600;border-radius:7px;cursor:pointer;
+    padding:8px 16px;border:1px solid transparent;transition:.12s}
+  .btn-p{background:var(--accent);color:#07121f}
+  .btn-p:hover{filter:brightness(1.1)}
+  .btn-s{background:transparent;border-color:var(--line2);color:var(--dim)}
+  .btn-s:hover{border-color:var(--na);color:var(--ink)}
+  .loading{color:var(--dim);font-size:14px;padding:30px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>FacultyAdvance AI</h1>
+    <span class="tag">RSNA 2026 Vibe Coding Hackathon</span>
+  </div>
+  <p>The clinical and teaching evidence a radiologist needs for promotion already sits in the
+     PACS and the RIS. This reads it out over <b>DICOMweb</b> and <b>FHIR</b>, checks it against
+     the College of Medicine's own required portfolio, and <b>cites the passage behind every
+     expectation</b>.</p>
+</header>
+
+<div class="wrap">
+  <aside>
+    <p class="eyebrow">Faculty</p>
+    <div id="faclist"></div>
+  </aside>
+  <main id="main"><p class="loading">Loading…</p></main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = n => typeof n === 'number' ? n.toLocaleString('en-US') : esc(n);
+
+let faculty = [], currentId = null, orcidById = {}, supplementOn = {};
+
+const STATUS = {
+  'derived':        {cls:'s-derived', chip:'background:rgba(78,201,160,.14);color:var(--imaging)'},
+  'not provided':   {cls:'s-gap',     chip:'background:rgba(224,163,62,.14);color:var(--gap)'},
+  'not applicable': {cls:'s-na',      chip:'background:rgba(90,100,114,.18);color:var(--na)'},
+};
+const SRC_LABEL = {
+  'imaging systems': ['imaging systems', 's-derived'],
+  'ORCID + PubMed': ['ORCID + PubMed', 's-scholar'],
+  'NIH biosketch supplied': ['NIH biosketch', 's-bio'],
+};
+const SUPPLIED_CHIP = 'background:rgba(240,243,247,.12);color:var(--supplied)';
+
+async function boot() {
+  faculty = await (await fetch('/api/faculty')).json();
+  $('#faclist').innerHTML = faculty.map(f => `
+    <div class="fac" data-id="${f.faculty_id}">
+      <b>${esc(f.faculty_name)}</b>
+      <div class="meta">${esc(f.current_rank)} · ${esc(f.subspecialty)}</div>
+      <div class="trk">${esc(f.academic_track)}${f.com_portfolio_required
+        ? ' · ' + esc(f.com_portfolio_required) + ' Portfolio' : ' · no portfolio required'}</div>
+    </div>`).join('');
+  document.querySelectorAll('.fac').forEach(el =>
+    el.addEventListener('click', () => select(el.dataset.id)));
+  select(faculty[0].faculty_id);
+}
+
+async function select(id) {
+  currentId = id;
+  document.querySelectorAll('.fac').forEach(e => e.classList.toggle('on', e.dataset.id === id));
+  $('#main').innerHTML = '<p class="loading">Querying the imaging systems…</p>';
+  const qs = new URLSearchParams();
+  if (orcidById[id]) qs.set('orcid', orcidById[id]);
+  if (supplementOn[id]) qs.set('supplement', 'true');
+  const [p, r] = await Promise.all([
+    fetch(`/api/portfolio/${id}`).then(x => x.json()),
+    fetch(`/api/readiness/${id}` + (qs.toString() ? '?' + qs : '')).then(x => x.json()),
+  ]);
+  render(p, r);
+}
+
+function attachOrcid() {
+  const v = $('#orcidIn').value.trim();
+  if (v) { orcidById[currentId] = v; select(currentId); }
+}
+
+function statusCell(el) {
+  if (el.status === 'derived' && String(el.evidence_source).startsWith('supplied by')) {
+    return {cls:'s-sup', chip:`<span class="chip" style="${SUPPLIED_CHIP}">${esc(el.evidence_source)}</span>`};
+  }
+  if (el.status === 'derived') {
+    const [label, cls] = SRC_LABEL[el.evidence_source] || [el.evidence_source, 's-derived'];
+    const colour = cls === 's-scholar' ? 'background:rgba(106,169,255,.14);color:var(--scholar)'
+                 : cls === 's-bio'     ? 'background:rgba(199,146,234,.14);color:var(--biosketch)'
+                 : STATUS.derived.chip;
+    return {cls, chip:`<span class="chip" style="${colour}">${esc(label)}</span>`};
+  }
+  const s = STATUS[el.status] || STATUS['not applicable'];
+  const label = el.status === 'not provided' ? 'awaiting ' + esc(el.evidence_source) : el.status;
+  return {cls:s.cls, chip:`<span class="chip" style="${s.chip}">${label}</span>`};
+}
+
+function coverageBar(cov) {
+  const total = cov.elements_required || 1;
+  const seg = [
+    ['var(--imaging)',   cov.derived_from_imaging || 0,          'imaging systems'],
+    ['var(--scholar)',   cov.derived_from_scholarly_record || 0, 'scholarly record'],
+    ['var(--biosketch)', cov.derived_from_biosketch || 0,        'biosketch'],
+    ['var(--supplied)',  cov.supplied_by_candidate_or_chair || 0, 'candidate and chair'],
+    ['var(--gap)',       cov.awaiting_other_sources || 0,        'awaiting a human source'],
+  ].filter(s => s[1] > 0);
+  return `
+    <div class="bar">${seg.map(([c, n]) =>
+      `<i style="background:${c};width:${(n / total * 100).toFixed(1)}%"></i>`).join('')}</div>
+    <div class="legend">${seg.map(([c, n, l]) =>
+      `<span><i class="dot" style="background:${c}"></i>${n} ${l}</span>`).join('')}</div>`;
+}
+
+function render(p, r) {
+  const s = p.scope_of_practice, q = p.quality_of_care_metrics, e = p.educational_evidence;
+  const cov = r.coverage;
+
+  const elements = (r.elements || []).map(el => {
+    const st = statusCell(el);
+    return `<tr class="${st.cls}">
+      <td class="el">${esc(el.element)}</td>
+      <td>${st.chip}</td>
+      <td>${el.evidence
+        ? Object.entries(el.evidence).map(([k, v]) => `<div class="k">${esc(k)}: <b>${
+            v && typeof v === 'object'
+              ? (Array.isArray(v) ? v.map(esc).join(' · ')
+                 : Object.entries(v).map(([m, x]) => m + ' ' + x + '%').join(', '))
+              : num(v)}</b></div>`).join('')
+        : `<span class="k">${esc(el.note || '')}</span>`}</td></tr>`;
+  }).join('');
+
+  const quotes = list => (list || []).map(c => `
+    <div class="quote">${esc(c.text.slice(0, 440))}${c.text.length > 440 ? '…' : ''}
+      <span class="cite">${esc(c.citation)}</span></div>`).join('');
+
+  const criteria = quotes(r.criteria_cited), specialty = quotes(r.specialty_context);
+
+  $('#main').innerHTML = `
+    <div class="card hero">
+      <h3>${esc(r.faculty_name || '')}</h3>
+      <div class="sub">${esc(r.current_rank || '')} &rarr; ${esc(r.target_rank || '')}</div>
+      <div style="margin-top:11px">
+        <span class="pill">${esc(r.track)}</span>
+        <span class="pill">distinction in ${esc(r.distinction_area_sought)}</span>
+        ${r.portfolio_required ? `<span class="pill">${esc(r.portfolio_required)} required</span>` : ''}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Assembled from the imaging systems</h2>
+      <div class="stats">
+        <div class="stat"><div class="n">${num(s.exams)}</div><div class="l">exams interpreted</div></div>
+        <div class="stat"><div class="n">${num(s.wrvu)}</div><div class="l">wRVU</div></div>
+        <div class="stat"><div class="n">${s.nights_weekends_pct}%</div><div class="l">nights &amp; weekends</div></div>
+        <div class="stat"><div class="n">${q.structured_report_pct}%</div><div class="l">structured reporting</div></div>
+        <div class="stat"><div class="n">${num(e.resident_cases)}</div><div class="l">cases with a resident</div></div>
+      </div>
+      <p class="why" style="margin-top:12px">Review window ${p.window.from.slice(0,10)} to
+         ${p.window.to.slice(0,10)}. Every figure traces to the accession that produced it.</p>
+    </div>
+
+    ${cov ? `<div class="card">
+      <h2>${esc(r.portfolio_required)} &mdash; what the COM requires</h2>
+      ${coverageBar(cov)}
+      <p class="why" style="margin:10px 0 13px"><b style="color:var(--ink)">${cov.derived_total} of
+         ${cov.elements_required}</b> applicable elements carry evidence.
+         ${cov.awaiting_other_sources
+           ? 'The remaining ' + cov.awaiting_other_sources + ' are listed, not written.'
+           : 'Nothing is outstanding.'}</p>
+      <div class="row" style="margin:0 0 15px">
+        <button class="${supplementOn[currentId] ? 'btn-s' : 'btn-p'}" id="supToggle">
+          ${supplementOn[currentId]
+            ? 'Remove what the candidate and chair submitted'
+            : 'Add what the candidate and chair submit'}</button>
+        <span class="k">${supplementOn[currentId]
+          ? 'A complete dossier. The system received these; it did not write them.'
+          : 'The elements no imaging system, database or biosketch holds.'}</span>
+      </div>
+      <table><thead><tr><th>Element</th><th>Source</th><th>Evidence</th></tr></thead>
+        <tbody>${elements}</tbody></table>
+    </div>` : ''}
+
+    <div class="card">
+      <h2>Scholarly record &mdash; no CV required</h2>
+      ${r.scholarly_identity
+        ? `<p class="why">Resolved to <b style="color:var(--ink)">${esc(r.scholarly_identity.name)}</b>
+             (${esc(r.scholarly_identity.orcid)}${r.scholarly_identity.affiliations
+               && r.scholarly_identity.affiliations[0]
+               ? ' · ' + esc(r.scholarly_identity.affiliations[0].organization) : ''}).
+             Filled from this record, not from an uploaded CV.</p>
+           <ul class="never" style="margin-top:9px">${(r.scholarly_caveats || [])
+             .map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+        : `<p class="why">Attach an ORCID iD and the publication and presentation elements fill
+             themselves from ORCID and PubMed. Identity rests on the iD, never on a name match.</p>`}
+      <div class="row">
+        <input type="text" id="orcidIn" placeholder="0000-0000-0000-0000"
+               value="${esc(r.scholarly_identity ? r.scholarly_identity.orcid : '')}">
+        <button class="btn-p" id="orcidGo">Attach</button>
+      </div>
+    </div>
+
+    ${r.research && r.research.authorship ? `<div class="card">
+      <h2>Research record &mdash; who led the work, and when</h2>
+      <p class="why">Counting publications says almost nothing. Authorship position and recency
+         say a great deal, and both are readable from Crossref without asking for a CV.
+         ${r.research.resolved_in_crossref} of ${r.research.dois_on_the_orcid_record} DOIs on the
+         ORCID record resolved; ${r.research.authorship["matched on a deposited ORCID iD"]} of the
+         author matches rest on an iD the publisher deposited, the remainder on family name.</p>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><div class="n">${num(r.research.authorship["first author"])}</div>
+          <div class="l">first author</div></div>
+        <div class="stat"><div class="n">${num(r.research.authorship["last author"])}</div>
+          <div class="l">last author</div></div>
+        <div class="stat"><div class="n">${num(r.research.authorship["middle author"])}</div>
+          <div class="l">middle author</div></div>
+        <div class="stat"><div class="n">${num(r.research.citations.total)}</div>
+          <div class="l">citations (Crossref)</div></div>
+        <div class="stat"><div class="n">${r.research.citations.h_index}</div>
+          <div class="l">h-index (Crossref)</div></div>
+      </div>
+      <p class="why" style="margin-top:12px">In ${esc(r.research.recency.window)}:
+         <b style="color:var(--ink)">${r.research.recency["works in window"]}</b> works, of which
+         <b style="color:var(--ink)">${r.research.recency["first or last author in window"]}</b>
+         as first or last author. Principal venues:
+         ${(r.research["principal venues"] || []).slice(0,3)
+            .map(v => esc(v.venue) + ' (' + v.works + ')').join(' · ')}.</p>
+
+      ${r.research.funding ? `<p class="why" style="margin-top:11px">
+         <b style="color:var(--ink)">Research support.</b> NIH RePORTER returns
+         ${r.research.funding.project_records} project record${
+           r.research.funding.project_records === 1 ? '' : 's'} for this name${
+           r.research.funding.fiscal_years ? ', ' + esc(r.research.funding.fiscal_years) : ''}.
+         ${r.research.funding.project_records
+            ? (r.research.funding.items || []).slice(0,3)
+                .map(i => esc(i.project) + ' (' + esc(i.agency || '') + ')').join(' · ')
+            : 'RePORTER does not hold foundation, society, industry, intramural or non-US awards, so this is a gap in the public record, not necessarily in the funding.'}</p>` : ''}
+
+      ${r.research.peer_comparison ? `<p class="why" style="margin-top:11px">
+         <b style="color:var(--ink)">Standing against peers is not computed here.</b>
+         For subspecialty-normalised percentiles this service deep-links
+         <a href="${esc(r.research.peer_comparison.url)}" target="_blank" rel="noopener"
+            style="color:var(--accent)">${esc(r.research.peer_comparison.name)}</a>
+         (${esc(r.research.peer_comparison.authors)}, ${esc(r.research.peer_comparison.citation)})
+         rather than rebuilding it from data it has no licence to redistribute.</p>` : ''}
+
+      <ul class="never" style="margin-top:11px">${(r.research.caveats || [])
+        .map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    </div>` : ''}
+
+    <div class="card">
+      <h2>NIH biosketch &mdash; read, never written</h2>
+      ${r.biosketch
+        ? `<p class="why">Read a <b style="color:var(--ink)">${esc(r.biosketch.format_detected)}</b>.
+             Sections found: ${esc((r.biosketch.sections_found || []).join(', '))}.</p>
+           <ul class="never" style="margin-top:9px">${(r.biosketch.caveats || [])
+             .map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+        : `<p class="why">Upload a biosketch the faculty member already keeps and the honors and
+             professional-contribution elements fill themselves. NIH accepts a biosketch only from
+             SciENcv, so this reads one and never writes one. Nothing is stored: the parsed sections
+             live in memory and are gone on restart.</p>`}
+      <div class="row">
+        <input type="file" id="bsFile" accept=".pdf,.docx,.txt">
+        ${r.biosketch ? '<button class="btn-s" id="bsForget">Forget it</button>' : ''}
+      </div>
+    </div>
+
+    ${criteria ? `<div class="card"><h2>Criteria this was measured against</h2>${criteria}</div>` : ''}
+
+    ${specialty ? `<div class="card"><h2>What peer institutions specify</h2>
+      <p class="why" style="margin-bottom:9px">From the published analysis of promotion documents
+         across US academic radiology departments &mdash; so these expectations are not one
+         institution's local practice.</p>${specialty}</div>` : ''}
+
+    ${(r.priorities && r.priorities.length) || r.priorities_note ? `
+    <div class="card">
+      <h2>What to work on next</h2>
+      ${(r.priorities || []).map(o => `
+        <div style="display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)">
+          <div style="flex:0 0 26px;height:26px;border-radius:7px;background:#1d2838;
+               display:flex;align-items:center;justify-content:center;font-weight:700;
+               font-size:12.5px;color:var(--accent)">${o.rank}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;gap:9px;align-items:baseline;flex-wrap:wrap">
+              <b style="font-size:14px">${esc(o.element)}</b>
+              ${o.figure ? `<span class="chip" style="background:rgba(224,163,62,.14);
+                  color:var(--gap)">${esc(o.figure)}</span>` : ''}
+            </div>
+            <div style="margin-top:4px;font-size:13.5px">${esc(o.observation)}</div>
+            <div class="k" style="margin-top:6px;color:var(--faint)">${esc(o.basis)}</div>
+          </div>
+        </div>`).join('')}
+      <p class="why" style="margin-top:13px">${esc(r.priorities_note || '')}</p>
+    </div>` : ''}
+
+    <div class="card verdict">
+      <h2>Advisory position</h2>
+      <p class="pos">${esc(r.position)}</p>
+      <p class="why">${esc(r.why)}</p>
+    </div>
+
+    <div class="card">
+      <h2>What this system will not do</h2>
+      <ul class="never">${(r.the_system_will_not || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    </div>`;
+}
+
+document.addEventListener('click', async e => {
+  if (e.target?.id === 'orcidGo') attachOrcid();
+  if (e.target?.id === 'supToggle') {
+    supplementOn[currentId] = !supplementOn[currentId];
+    select(currentId);
+  }
+  if (e.target?.id === 'bsForget') {
+    await fetch(`/api/biosketch/${currentId}`, {method: 'DELETE'});
+    select(currentId);
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.activeElement?.id === 'orcidIn') attachOrcid();
+});
+document.addEventListener('change', async e => {
+  if (e.target?.id === 'bsFile' && e.target.files.length) {
+    const fd = new FormData(); fd.append('file', e.target.files[0]);
+    $('#main').innerHTML = '<p class="loading">Reading the biosketch…</p>';
+    await fetch(`/api/biosketch/${currentId}`, {method: 'POST', body: fd});
+    select(currentId);
+  }
+});
+
+boot();
+</script>
+</body>
+</html>

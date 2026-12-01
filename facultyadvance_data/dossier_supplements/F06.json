@@ -1,0 +1,57 @@
+{
+ "_note": "Synthetic. What the candidate and the chair supply \u2014 the elements no imaging system, scholarly database or biosketch holds. In a real deployment this is a form the faculty member fills once and the chair countersigns.",
+ "faculty_id": "F06",
+ "supplied_by": {
+  "candidate": "F. Adeyemi",
+  "supervisor": "Division Chief, Breast Imaging"
+ },
+ "Interdisciplinary evaluations": {
+  "source": "chair or supervisor",
+  "peer_evaluations_completed": 4,
+  "evaluation_period": "2024-2025"
+ },
+ "Patient satisfaction scores": {
+  "source": "chair or supervisor",
+  "instrument": "Press Ganey, imaging module",
+  "percentile_vs_department": 82,
+  "period": "2024-2025",
+  "note": "Reported as supplied by the department; not independently verified here."
+ },
+ "Commitment to ongoing growth in clinical performance": {
+  "source": "candidate",
+  "items": [
+   "ABR Continuing Certification, Online Longitudinal Assessment current through 2027",
+   "Contrast-enhanced mammography: 18-month skill acquisition, now performing independently",
+   "Led adoption of the departmental structured BI-RADS template, 31% to 80% over three years"
+  ]
+ },
+ "Clinical leadership": {
+  "source": "candidate",
+  "items": [
+   "Chair, Departmental Peer Review Subcommittee, 2023-present",
+   "Member, Breast Imaging Quality Committee, 2021-present",
+   "Medical director, outreach screening programme, 2022-present"
+  ]
+ },
+ "Professional contributions": {
+  "source": "candidate",
+  "items": [
+   "Member, Society of Breast Imaging Practice Parameters workgroup",
+   "Abstract reviewer, national breast imaging meeting, 2023-2025"
+  ]
+ },
+ "Awards and Honors": {
+  "source": "candidate",
+  "items": [
+   "2018 Resident Teaching Award",
+   "2021 Exceptional Service Award",
+   "2024 Fellow, Society of Breast Imaging"
+  ]
+ },
+ "Other pertinent information": {
+  "source": "candidate",
+  "items": [
+   "Two unsolicited patient letters forwarded by the department, 2024 and 2025"
+  ]
+ }
+}

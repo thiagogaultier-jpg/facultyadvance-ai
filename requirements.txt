@@ -8,3 +8,10 @@ numpy==2.4.6
 requests==2.34.2
 pydicom==3.0.2
 fhir.resources==8.3.0
+pypdf==7.2.0
+rank_bm25==0.2.2
+# Lets fetch_policy_corpus.py use the OS trust store when the Python trust store is
+# empty (python.org on macOS) or the network inspects TLS.
+truststore==0.10.5
+# FastAPI file uploads (the NIH biosketch reader).
+python-multipart==0.0.34

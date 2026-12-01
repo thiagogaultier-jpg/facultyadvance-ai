@@ -1,0 +1,44 @@
+{
+ "_note": "Synthetic. What the candidate and the chair supply \u2014 the elements no imaging system, scholarly database or biosketch holds. In a real deployment this is a form the faculty member fills once and the chair countersigns.",
+ "faculty_id": "F04",
+ "supplied_by": {
+  "candidate": "D. Varela",
+  "supervisor": "Division Chief, Emergency Radiology"
+ },
+ "Interdisciplinary evaluations": {
+  "source": "chair or supervisor",
+  "peer_evaluations_completed": 2,
+  "evaluation_period": "2024-2025"
+ },
+ "Patient satisfaction scores": {
+  "source": "chair or supervisor",
+  "instrument": "Press Ganey, imaging module",
+  "percentile_vs_department": 58,
+  "period": "2024-2025",
+  "note": "Reported as supplied by the department; not independently verified here."
+ },
+ "Commitment to ongoing growth in clinical performance": {
+  "source": "candidate",
+  "items": [
+   "ABR Continuing Certification current through 2028"
+  ]
+ },
+ "Clinical leadership": {
+  "source": "candidate",
+  "items": []
+ },
+ "Professional contributions": {
+  "source": "candidate",
+  "items": []
+ },
+ "Awards and Honors": {
+  "source": "candidate",
+  "items": []
+ },
+ "Other pertinent information": {
+  "source": "candidate",
+  "items": [
+   "Covers the majority of overnight and weekend emergency reads for the division"
+  ]
+ }
+}

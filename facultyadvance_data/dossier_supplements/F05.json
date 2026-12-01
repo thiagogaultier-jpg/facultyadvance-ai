@@ -1,0 +1,33 @@
+{
+ "_note": "Synthetic. What the candidate and the chair supply \u2014 the elements no imaging system, scholarly database or biosketch holds. In a real deployment this is a form the faculty member fills once and the chair countersigns.",
+ "faculty_id": "F05",
+ "supplied_by": {
+  "candidate": "E. Nakamura",
+  "supervisor": "Vice Chair for Education"
+ },
+ "Educational materials": {
+  "source": "candidate",
+  "items": [
+   "Cardiac MR protocol handbook, departmental",
+   "Chest radiograph self-assessment module, 90 cases"
+  ]
+ },
+ "Educational Leadership": {
+  "source": "candidate",
+  "items": [
+   "Director, cardiothoracic fellowship, 2020-present",
+   "Member, residency curriculum committee, 2022-present"
+  ]
+ },
+ "Mentorship": {
+  "source": "candidate",
+  "items": [
+   "Fellowship mentor to eight fellows since 2020"
+  ]
+ },
+ "Letter from an education supervisor": {
+  "source": "chair or supervisor",
+  "supplied": true,
+  "summary": "Letter addressing teaching volume, evaluations and curricular contribution."
+ }
+}

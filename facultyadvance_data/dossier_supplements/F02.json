@@ -1,0 +1,32 @@
+{
+ "_note": "Synthetic. What the candidate and the chair supply \u2014 the elements no imaging system, scholarly database or biosketch holds. In a real deployment this is a form the faculty member fills once and the chair countersigns.",
+ "faculty_id": "F02",
+ "supplied_by": {
+  "candidate": "B. Okonkwo",
+  "supervisor": "Vice Chair for Education"
+ },
+ "Educational materials": {
+  "source": "candidate",
+  "items": [
+   "Neuroradiology case-of-the-week archive, 140 cases, departmental use"
+  ]
+ },
+ "Educational Leadership": {
+  "source": "candidate",
+  "items": [
+   "Member, national society education committee, 2022-present",
+   "Course co-director, annual neuroradiology review course, 2021-present"
+  ]
+ },
+ "Mentorship": {
+  "source": "candidate",
+  "items": [
+   "Mentor to two junior faculty on their first K-award submissions"
+  ]
+ },
+ "Letter from an education supervisor": {
+  "source": "chair or supervisor",
+  "supplied": true,
+  "summary": "Letter addressing teaching volume, evaluations and curricular contribution."
+ }
+}

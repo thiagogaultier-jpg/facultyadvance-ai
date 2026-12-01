@@ -1,0 +1,21 @@
+{
+ "_note": "Synthetic. What the candidate and the chair supply \u2014 the elements no imaging system, scholarly database or biosketch holds. In a real deployment this is a form the faculty member fills once and the chair countersigns.",
+ "faculty_id": "F03",
+ "supplied_by": {
+  "candidate": "C. Lindqvist",
+  "supervisor": "Department Chair"
+ },
+ "Research funding": {
+  "source": "candidate",
+  "items": [
+   "R01 co-investigator, 2023-present",
+   "Foundation pilot award as PI, 2024-2026"
+  ]
+ },
+ "National recognition": {
+  "source": "candidate",
+  "items": [
+   "Invited speaker, two international meetings, 2025"
+  ]
+ }
+}
